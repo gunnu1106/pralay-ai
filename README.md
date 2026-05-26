@@ -1,6 +1,6 @@
 # Pralay AI — Real-Time Disaster Prediction App
 
-> **Built by Gunjan Rani | MCA Student, MIET Meerut**
+> **Built by Gunjan | MCA Student, MIET Meerut**
 
 A smart Android app that predicts earthquakes, floods, cyclones, landslides, tsunamis, and volcanic activity in real time — for any location on Earth.
 
@@ -135,7 +135,7 @@ pralay-android/
 
 ## License
 
-Copyright © 2025 Gunjan Rani. All Rights Reserved.
+Copyright © 2025 Gunjan. All Rights Reserved.
 
 This project is **source-available** for viewing purposes only.
 **Copying, redistribution, or commercial use is strictly prohibited.**
@@ -145,7 +145,7 @@ See [LICENSE](./LICENSE) for details.
 
 ## About the Developer
 
-**Gunjan Rani**
+**Gunjan**
 - MCA Student, MIET Meerut
 - AI/ML Developer
 - iDEX (Defence Innovation Organisation) Applicant
