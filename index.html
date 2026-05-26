@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pralay AI — Real-Time Disaster Prediction</title>
+<meta name="description" content="Android app that predicts earthquakes, floods, cyclones, landslides, tsunamis and volcanic activity in real time for any location on Earth."/>
+<meta property="og:title" content="Pralay AI — Real-Time Disaster Prediction"/>
+<meta property="og:description" content="Know your disaster risk. Right now. For any location on Earth."/>
+<meta property="og:image" content="https://raw.githubusercontent.com/gunnu1106/pralay-ai/main/assets/icon.png"/>
+<link rel="icon" href="assets/icon.png"/>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+  :root {
+    --bg: #020817;
+    --card: #0A1628;
+    --border: rgba(255,255,255,0.08);
+    --orange: #F97316;
+    --orange2: #EA580C;
+    --red: #EF4444;
+    --green: #22C55E;
+    --blue: #3B82F6;
+    --yellow: #EAB308;
+    --purple: #A855F7;
+    --text: #F8FAFC;
+    --sub: #94A3B8;
+    --muted: #475569;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 16px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(2,8,23,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-size: 20px; font-weight: 800; color: var(--orange); letter-spacing: -0.5px; }
+  .nav-badge {
+    background: rgba(249,115,22,0.15); color: var(--orange);
+    border: 1px solid rgba(249,115,22,0.3); border-radius: 20px;
+    padding: 6px 14px; font-size: 13px; font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .nav-badge:hover { background: rgba(249,115,22,0.25); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 100px 24px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-glow {
+    position: absolute; top: 20%; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(249,115,22,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .pulse-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(239,68,68,0.12);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 30px; padding: 8px 18px;
+    font-size: 13px; font-weight: 600; color: var(--red);
+    margin-bottom: 28px;
+  }
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--red);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+  h1 {
+    font-size: clamp(42px, 8vw, 88px);
+    font-weight: 900; letter-spacing: -2px;
+    line-height: 1.05;
+    margin-bottom: 20px;
+  }
+  h1 span { color: var(--orange); }
+  .hero-sub {
+    font-size: clamp(16px, 2.5vw, 22px);
+    color: var(--sub); max-width: 600px;
+    line-height: 1.6; margin-bottom: 40px;
+    font-weight: 400;
+  }
+  .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--orange), var(--orange2));
+    color: #fff; padding: 14px 28px; border-radius: 14px;
+    font-size: 15px; font-weight: 700; text-decoration: none;
+    box-shadow: 0 8px 32px rgba(249,115,22,0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(249,115,22,0.5); }
+  .btn-secondary {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    color: var(--text); padding: 14px 28px; border-radius: 14px;
+    font-size: 15px; font-weight: 600; text-decoration: none;
+    transition: background 0.2s;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.1); }
+
+  /* ── STATS ── */
+  .stats {
+    display: flex; gap: 0; justify-content: center;
+    margin-top: 60px; border-top: 1px solid var(--border);
+    padding-top: 40px; flex-wrap: wrap;
+  }
+  .stat {
+    text-align: center; padding: 0 40px;
+    border-right: 1px solid var(--border);
+  }
+  .stat:last-child { border-right: none; }
+  .stat-num { font-size: 32px; font-weight: 800; color: var(--orange); }
+  .stat-label { font-size: 13px; color: var(--sub); margin-top: 4px; }
+
+  /* ── SECTIONS ── */
+  section { padding: 80px 24px; max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-size: 12px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--orange);
+    margin-bottom: 14px;
+  }
+  h2 {
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 800; letter-spacing: -1px;
+    line-height: 1.15; margin-bottom: 16px;
+  }
+  .section-sub { font-size: 17px; color: var(--sub); max-width: 560px; line-height: 1.7; }
+
+  /* ── PROBLEM ── */
+  .problem-section { padding: 80px 24px; }
+  .problem-inner {
+    max-width: 900px; margin: 0 auto;
+    background: linear-gradient(135deg, rgba(239,68,68,0.08), rgba(249,115,22,0.05));
+    border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 28px; padding: 50px;
+  }
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 24px; margin-top: 36px;
+  }
+  .stat-card {
+    background: rgba(0,0,0,0.3); border-radius: 18px;
+    padding: 24px; text-align: center;
+    border: 1px solid rgba(239,68,68,0.15);
+  }
+  .stat-card .num { font-size: 36px; font-weight: 900; color: var(--red); }
+  .stat-card .ev { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 6px; }
+  .stat-card .yr { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ── DISASTERS GRID ── */
+  .disasters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px; margin-top: 48px;
+  }
+  .disaster-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px; padding: 24px;
+    transition: transform 0.2s, border-color 0.2s;
+    position: relative; overflow: hidden;
+  }
+  .disaster-card:hover { transform: translateY(-4px); }
+  .disaster-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .card-eq::before  { background: linear-gradient(90deg, #EF4444, #DC2626); }
+  .card-eq:hover    { border-color: rgba(239,68,68,0.4); }
+  .card-fl::before  { background: linear-gradient(90deg, #3B82F6, #2563EB); }
+  .card-fl:hover    { border-color: rgba(59,130,246,0.4); }
+  .card-cy::before  { background: linear-gradient(90deg, #A855F7, #7C3AED); }
+  .card-cy:hover    { border-color: rgba(168,85,247,0.4); }
+  .card-ls::before  { background: linear-gradient(90deg, #92400E, #78350F); }
+  .card-ls:hover    { border-color: rgba(146,64,14,0.4); }
+  .card-ts::before  { background: linear-gradient(90deg, #0EA5E9, #0284C7); }
+  .card-ts:hover    { border-color: rgba(14,165,233,0.4); }
+  .card-vo::before  { background: linear-gradient(90deg, #F97316, #EA580C); }
+  .card-vo:hover    { border-color: rgba(249,115,22,0.4); }
+
+  .card-icon { font-size: 32px; margin-bottom: 14px; }
+  .card-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .card-desc { font-size: 14px; color: var(--sub); line-height: 1.6; margin-bottom: 14px; }
+  .card-source {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    color: var(--muted); background: rgba(255,255,255,0.05);
+    border-radius: 8px; padding: 4px 10px;
+    border: 1px solid var(--border);
+  }
+
+  /* ── PHONE MOCKUPS ── */
+  .screens-section {
+    padding: 80px 24px;
+    background: linear-gradient(180deg, transparent, rgba(249,115,22,0.04), transparent);
+  }
+  .screens-inner { max-width: 1100px; margin: 0 auto; }
+  .phones-row {
+    display: flex; gap: 20px; justify-content: center;
+    margin-top: 48px; flex-wrap: wrap;
+  }
+  .phone {
+    width: 200px; background: #0D1B2E;
+    border-radius: 36px; padding: 12px;
+    border: 2px solid rgba(255,255,255,0.1);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+    flex-shrink: 0;
+  }
+  .phone-screen {
+    background: var(--bg); border-radius: 26px;
+    overflow: hidden; aspect-ratio: 9/19;
+    display: flex; flex-direction: column;
+  }
+  /* Home screen mockup */
+  .mock-header {
+    background: linear-gradient(180deg, #0A1628, transparent);
+    padding: 14px 12px 8px;
+  }
+  .mock-title { font-size: 11px; font-weight: 800; color: var(--text); }
+  .mock-sub { font-size: 8px; color: var(--sub); margin-top: 2px; }
+  .mock-weather {
+    margin: 6px 8px;
+    background: linear-gradient(135deg, rgba(249,115,22,0.15), rgba(234,88,12,0.08));
+    border: 1px solid rgba(249,115,22,0.2); border-radius: 14px; padding: 10px;
+  }
+  .mock-temp { font-size: 22px; font-weight: 800; color: var(--text); }
+  .mock-wdesc { font-size: 8px; color: var(--sub); }
+  .mock-risks { padding: 4px 8px; display: flex; flex-direction: column; gap: 4px; }
+  .mock-risk-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--card); border-radius: 10px; padding: 7px 8px;
+    border: 1px solid var(--border);
+  }
+  .mock-risk-left { display: flex; align-items: center; gap: 5px; }
+  .mock-risk-icon { font-size: 10px; }
+  .mock-risk-name { font-size: 8px; font-weight: 600; color: var(--text); }
+  .mock-risk-badge {
+    font-size: 7px; font-weight: 700; border-radius: 6px;
+    padding: 2px 6px;
+  }
+  .safe    { background: rgba(34,197,94,0.15);  color: #22C55E; }
+  .low     { background: rgba(234,179,8,0.15);  color: #EAB308; }
+  .medium  { background: rgba(249,115,22,0.15); color: #F97316; }
+  .high    { background: rgba(239,68,68,0.15);  color: #EF4444; }
+  .critical{ background: rgba(220,38,38,0.25);  color: #DC2626; }
+
+  /* Map mockup */
+  .mock-map-bg {
+    flex: 1; position: relative; overflow: hidden;
+    background: #0D2137;
+  }
+  .map-tile {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(rgba(249,115,22,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(249,115,22,0.03) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .map-dot {
+    position: absolute; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.4);
+  }
+  .mock-toolbar {
+    display: flex; gap: 3px; padding: 6px; flex-wrap: wrap; justify-content: center;
+    background: rgba(2,8,23,0.9);
+  }
+  .mock-tbtn {
+    font-size: 6px; padding: 3px 5px; border-radius: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1); color: var(--sub);
+    font-weight: 600;
+  }
+  .mock-tbtn.on { background: rgba(249,115,22,0.2); color: var(--orange); border-color: rgba(249,115,22,0.4); }
+
+  /* Alerts mockup */
+  .mock-alerts { padding: 6px; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+  .mock-alert-card {
+    border-radius: 11px; padding: 8px;
+    border: 1px solid var(--border); background: var(--card);
+    display: flex; align-items: center; gap: 7px;
+  }
+  .mock-alert-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    animation: pulse 1.5s infinite;
+  }
+  .mock-alert-info { flex: 1; }
+  .mock-alert-city { font-size: 8px; font-weight: 700; color: var(--text); }
+  .mock-alert-type { font-size: 7px; color: var(--sub); }
+
+  /* ── FEATURES ── */
+  .features-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px; margin-top: 48px;
+  }
+  .feature-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 24px;
+    transition: transform 0.2s;
+  }
+  .feature-card:hover { transform: translateY(-3px); border-color: rgba(249,115,22,0.3); }
+  .feature-icon { font-size: 28px; margin-bottom: 14px; }
+  .feature-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .feature-desc { font-size: 14px; color: var(--sub); line-height: 1.6; }
+
+  /* ── TECH STACK ── */
+  .tech-pills {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px;
+  }
+  .pill {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 16px;
+    font-size: 14px; font-weight: 600; color: var(--text);
+  }
+
+  /* ── API SOURCES ── */
+  .api-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px; margin-top: 32px;
+  }
+  .api-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 18px;
+  }
+  .api-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .api-use  { font-size: 13px; color: var(--sub); margin-bottom: 8px; }
+  .api-free {
+    font-size: 11px; font-weight: 700; color: var(--green);
+    background: rgba(34,197,94,0.1); border-radius: 6px;
+    padding: 3px 8px; display: inline-block;
+  }
+
+  /* ── CTA ── */
+  .cta-section {
+    padding: 80px 24px;
+    text-align: center;
+  }
+  .cta-inner {
+    max-width: 700px; margin: 0 auto;
+    background: linear-gradient(135deg, rgba(249,115,22,0.1), rgba(234,88,12,0.05));
+    border: 1px solid rgba(249,115,22,0.2);
+    border-radius: 32px; padding: 60px 40px;
+  }
+  .cta-inner h2 { font-size: 40px; margin-bottom: 14px; }
+  .cta-inner p { color: var(--sub); font-size: 17px; margin-bottom: 32px; line-height: 1.7; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 24px; text-align: center;
+    color: var(--muted); font-size: 13px;
+  }
+  footer a { color: var(--orange); text-decoration: none; }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: var(--border); margin: 0 24px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .stat-grid { grid-template-columns: 1fr; }
+    .phone { width: 160px; }
+    .mock-temp { font-size: 18px; }
+    .problem-inner { padding: 30px 20px; }
+    .cta-inner { padding: 40px 20px; }
+    .stat { padding: 0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">🔴 Pralay AI</div>
+  <a href="https://github.com/gunnu1106/pralay-ai" target="_blank" class="nav-badge">⭐ GitHub</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="pulse-badge">
+    <div class="pulse-dot"></div>
+    Live • Real-Time Disaster Intelligence
+  </div>
+  <h1>Know Your Risk.<br/><span>Before Disaster Strikes.</span></h1>
+  <p class="hero-sub">
+    Pralay AI predicts earthquakes, floods, cyclones, landslides, tsunamis
+    and volcanic activity — for any location on Earth, right now.
+  </p>
+  <div class="hero-btns">
+    <a href="https://github.com/gunnu1106/pralay-ai" target="_blank" class="btn-primary">⭐ View on GitHub</a>
+    <a href="#features" class="btn-secondary">See Features ↓</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-num">6</div><div class="stat-label">Disaster Types</div></div>
+    <div class="stat"><div class="stat-num">14</div><div class="stat-label">Days Live Data</div></div>
+    <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Locations Worldwide</div></div>
+    <div class="stat"><div class="stat-num">₹0</div><div class="stat-label">Cost to Use</div></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- PROBLEM -->
+<div class="problem-section">
+  <div class="problem-inner">
+    <div class="section-label">The Problem</div>
+    <h2>Data exists.<br/>But not in your hands.</h2>
+    <p style="color:var(--sub);font-size:16px;line-height:1.7;margin-top:12px;max-width:640px;">
+      Scientists know which zones are at risk. Satellites are watching. USGS data updates every minute.
+      But none of that reaches the common person — until it's too late.
+    </p>
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="num">6,000+</div>
+        <div class="ev">Kedarnath Flood</div>
+        <div class="yr">Uttarakhand, 2013</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">20,000+</div>
+        <div class="ev">Bhuj Earthquake</div>
+        <div class="yr">Gujarat, 2001</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">50,000+</div>
+        <div class="ev">Turkey Earthquake</div>
+        <div class="yr">Kahramanmaraş, 2023</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- DISASTERS -->
+<section id="features">
+  <div class="section-label">What We Monitor</div>
+  <h2>6 Disasters.<br/>Real Data. Right Now.</h2>
+  <p class="section-sub">Every risk is calculated from live APIs — not guesses, not static data.</p>
+  <div class="disasters-grid">
+    <div class="disaster-card card-eq">
+      <div class="card-icon">⚡</div>
+      <div class="card-title">Earthquake</div>
+      <div class="card-desc">
+        Live M2.0+ seismic events from USGS, updated every minute worldwide.
+        Haversine distance + seismic zone (BIS 1893 for India) + magnitude decay algorithm.
+      </div>
+      <span class="card-source">USGS Real-Time API</span>
+    </div>
+    <div class="disaster-card card-fl">
+      <div class="card-icon">🌊</div>
+      <div class="card-title">Flood</div>
+      <div class="card-desc">
+        24-hour and 3-day rainfall forecast combined. Higher weight on flood-prone river basins
+        like Ganga plains, Bengal delta, and coastal India.
+      </div>
+      <span class="card-source">Open-Meteo Flood Model</span>
+    </div>
+    <div class="disaster-card card-cy">
+      <div class="card-icon">🌪️</div>
+      <div class="card-title">Cyclone</div>
+      <div class="card-desc">
+        Wind speed + pressure drop analysis. Bay of Bengal and Arabian Sea cyclone belt
+        get elevated weight — India's highest cyclone risk zones.
+      </div>
+      <span class="card-source">Open-Meteo + IMD Model</span>
+    </div>
+    <div class="disaster-card card-ls">
+      <div class="card-icon">⛰️</div>
+      <div class="card-title">Landslide</div>
+      <div class="card-desc">
+        7-day cumulative rainfall × terrain slope risk. Uttarakhand, Himachal Pradesh,
+        Northeast India, and Western Ghats flagged as high-risk zones.
+      </div>
+      <span class="card-source">Open-Meteo 7-day Model</span>
+    </div>
+    <div class="disaster-card card-ts">
+      <div class="card-icon">🌊</div>
+      <div class="card-title">Tsunami</div>
+      <div class="card-desc">
+        Triggered by offshore M6.5+ earthquakes within 1500km. Probability scales
+        with magnitude — M8.0+ = critical alert. Real USGS seismic data.
+      </div>
+      <span class="card-source">USGS + PTWC Model</span>
+    </div>
+    <div class="disaster-card card-vo">
+      <div class="card-icon">🌋</div>
+      <div class="card-title">Volcano</div>
+      <div class="card-desc">
+        6 global volcanic zones mapped including Indonesia arc, Andes belt, Pacific Ring of Fire,
+        and Barren Island (India's only active volcano).
+      </div>
+      <span class="card-source">Global Volcanism Program</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SCREENS -->
+<div class="screens-section">
+  <div class="screens-inner">
+    <div style="text-align:center;">
+      <div class="section-label">App Screens</div>
+      <h2>Built for Real Use.</h2>
+      <p class="section-sub" style="margin:0 auto;">Four screens, each purpose-built for disaster awareness.</p>
+    </div>
+    <div class="phones-row">
+
+      <!-- Home Screen -->
+      <div style="text-align:center;">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="mock-header">
+              <div class="mock-title">🏠 Home</div>
+              <div class="mock-sub">Meerut, India • Updated now</div>
+            </div>
+            <div class="mock-weather">
+              <div class="mock-temp">32°C</div>
+              <div class="mock-wdesc">Partly Cloudy • 67% humidity</div>
+            </div>
+            <div class="mock-risks">
+              <div class="mock-risk-row">
+                <div class="mock-risk-left"><span class="mock-risk-icon">⚡</span><span class="mock-risk-name">Earthquake</span></div>
+                <span class="mock-risk-badge medium">Medium 38%</span>
+              </div>
+              <div class="mock-risk-row">
+                <div class="mock-risk-left"><span class="mock-risk-icon">🌊</span><span class="mock-risk-name">Flood</span></div>
+                <span class="mock-risk-badge safe">Safe 4%</span>
+              </div>
+              <div class="mock-risk-row">
+                <div class="mock-risk-left"><span class="mock-risk-icon">🌪️</span><span class="mock-risk-name">Cyclone</span></div>
+                <span class="mock-risk-badge low">Low 12%</span>
+              </div>
+              <div class="mock-risk-row">
+                <div class="mock-risk-left"><span class="mock-risk-icon">⛰️</span><span class="mock-risk-name">Landslide</span></div>
+                <span class="mock-risk-badge safe">Safe 6%</span>
+              </div>
+              <div class="mock-risk-row">
+                <div class="mock-risk-left"><span class="mock-risk-icon">🌊</span><span class="mock-risk-name">Tsunami</span></div>
+                <span class="mock-risk-badge safe">Safe 2%</span>
+              </div>
+              <div class="mock-risk-row">
+                <div class="mock-risk-left"><span class="mock-risk-icon">🌋</span><span class="mock-risk-name">Volcano</span></div>
+                <span class="mock-risk-badge safe">Safe 1%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:12px;font-size:13px;color:var(--sub);font-weight:600;">Home</div>
+      </div>
+
+      <!-- Map Screen -->
+      <div style="text-align:center;">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="mock-header">
+              <div class="mock-title">🗺️ World Map</div>
+              <div class="mock-sub">847 live earthquakes • Satellite</div>
+            </div>
+            <div class="mock-map-bg" style="flex:1;">
+              <div class="map-tile"></div>
+              <div class="map-dot" style="width:14px;height:14px;background:rgba(220,38,38,0.6);top:35%;left:55%;"></div>
+              <div class="map-dot" style="width:10px;height:10px;background:rgba(234,88,12,0.6);top:25%;left:30%;"></div>
+              <div class="map-dot" style="width:8px;height:8px;background:rgba(202,138,4,0.6);top:55%;left:70%;"></div>
+              <div class="map-dot" style="width:6px;height:6px;background:rgba(22,163,74,0.6);top:65%;left:40%;"></div>
+              <div class="map-dot" style="width:12px;height:12px;background:rgba(220,38,38,0.5);top:40%;left:80%;"></div>
+              <div class="map-dot" style="width:7px;height:7px;background:rgba(202,138,4,0.5);top:70%;left:20%;"></div>
+            </div>
+            <div class="mock-toolbar">
+              <div class="mock-tbtn on">🛰️ Sat</div>
+              <div class="mock-tbtn">🏙️ Labels</div>
+              <div class="mock-tbtn">🗺️ Road</div>
+              <div class="mock-tbtn">🔥 Heat</div>
+              <div class="mock-tbtn">📏 Measure</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:12px;font-size:13px;color:var(--sub);font-weight:600;">Map</div>
+      </div>
+
+      <!-- Alerts Screen -->
+      <div style="text-align:center;">
+        <div class="phone">
+          <div class="phone-screen">
+            <div class="mock-header">
+              <div class="mock-title">🚨 Live Alerts</div>
+              <div class="mock-sub">10 cities monitored</div>
+            </div>
+            <div class="mock-alerts">
+              <div class="mock-alert-card" style="border-color:rgba(220,38,38,0.3)">
+                <div class="mock-alert-dot" style="background:#DC2626;"></div>
+                <div class="mock-alert-info">
+                  <div class="mock-alert-city">Tokyo, Japan</div>
+                  <div class="mock-alert-type">⚡ Earthquake • CRITICAL 78%</div>
+                </div>
+              </div>
+              <div class="mock-alert-card" style="border-color:rgba(239,68,68,0.25)">
+                <div class="mock-alert-dot" style="background:#EF4444;"></div>
+                <div class="mock-alert-info">
+                  <div class="mock-alert-city">Jakarta, Indonesia</div>
+                  <div class="mock-alert-type">🌋 Volcano • HIGH 62%</div>
+                </div>
+              </div>
+              <div class="mock-alert-card" style="border-color:rgba(249,115,22,0.25)">
+                <div class="mock-alert-dot" style="background:#F97316;animation:none;"></div>
+                <div class="mock-alert-info">
+                  <div class="mock-alert-city">Mumbai, India</div>
+                  <div class="mock-alert-type">🌊 Flood • MEDIUM 34%</div>
+                </div>
+              </div>
+              <div class="mock-alert-card">
+                <div class="mock-alert-dot" style="background:#EAB308;animation:none;"></div>
+                <div class="mock-alert-info">
+                  <div class="mock-alert-city">Los Angeles, USA</div>
+                  <div class="mock-alert-type">⚡ Earthquake • LOW 18%</div>
+                </div>
+              </div>
+              <div class="mock-alert-card">
+                <div class="mock-alert-dot" style="background:#22C55E;animation:none;"></div>
+                <div class="mock-alert-info">
+                  <div class="mock-alert-city">Delhi, India</div>
+                  <div class="mock-alert-type">⚡ Earthquake • SAFE 8%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:12px;font-size:13px;color:var(--sub);font-weight:600;">Alerts</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- FEATURES -->
+<section>
+  <div class="section-label">Features</div>
+  <h2>Everything You Need.<br/>Nothing You Don't.</h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🛰️</div>
+      <div class="feature-title">Satellite Map — Any Colony</div>
+      <div class="feature-desc">Zoom to zoom level 21 — individual buildings visible. Switch between satellite, hybrid (with labels), road, and terrain.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔍</div>
+      <div class="feature-title">Search Any Address</div>
+      <div class="feature-desc">Type any city, colony, sector, gali, or pincode worldwide. Autocomplete suggestions, instant map fly-to.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔥</div>
+      <div class="feature-title">Earthquake Heatmap</div>
+      <div class="feature-desc">Toggle heatmap to see global seismic density. Color-coded: green (low activity) to purple (extreme).</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📏</div>
+      <div class="feature-title">Distance Measurement</div>
+      <div class="feature-desc">Tap two points on the map — instantly calculates real-world distance in kilometres using haversine formula.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🚨</div>
+      <div class="feature-title">Safety Guide Modal</div>
+      <div class="feature-desc">Tap any alert to get full Do's & Don'ts, emergency numbers (NDRF 100, Ambulance 108), and evacuation button.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📡</div>
+      <div class="feature-title">14-Day Seismic History</div>
+      <div class="feature-desc">Fetches M2.0+ earthquakes from last 14 days. Weighted by distance — closer quakes carry more risk weight.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TECH -->
+<section>
+  <div class="section-label">Tech Stack</div>
+  <h2>Built With.</h2>
+  <div class="tech-pills">
+    <div class="pill">⚛️ React Native</div>
+    <div class="pill">📘 TypeScript</div>
+    <div class="pill">📱 Expo v56</div>
+    <div class="pill">🗺️ Leaflet.js</div>
+    <div class="pill">🌐 WebView</div>
+    <div class="pill">🎨 Linear Gradient</div>
+    <div class="pill">🧭 React Navigation</div>
+    <div class="pill">📍 Expo Location</div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- APIS -->
+<section>
+  <div class="section-label">Data Sources</div>
+  <h2>Real Science. Zero Cost.</h2>
+  <p class="section-sub">Every API used is completely free — same data that scientists and meteorologists use.</p>
+  <div class="api-grid">
+    <div class="api-card">
+      <div class="api-name">USGS Earthquake API</div>
+      <div class="api-use">Live M2.0+ seismic events worldwide • Updated every minute</div>
+      <span class="api-free">FREE — No Key</span>
+    </div>
+    <div class="api-card">
+      <div class="api-name">Open-Meteo</div>
+      <div class="api-use">Weather, rainfall, wind, pressure, 7-day forecast</div>
+      <span class="api-free">FREE — No Key</span>
+    </div>
+    <div class="api-card">
+      <div class="api-name">Nominatim OSM</div>
+      <div class="api-use">Geocoding + reverse geocoding, full address search</div>
+      <span class="api-free">FREE — No Key</span>
+    </div>
+    <div class="api-card">
+      <div class="api-name">Google Satellite Tiles</div>
+      <div class="api-use">High-res satellite imagery up to zoom 21</div>
+      <span class="api-free">FREE — No Key</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="cta-inner">
+    <div class="pulse-badge" style="justify-content:center;margin-bottom:20px;">
+      <div class="pulse-dot"></div>
+      Open Source • Free Forever
+    </div>
+    <h2>Try It Now.</h2>
+    <p>Clone the repo, run with Expo Go, scan the QR code.<br/>No setup. No API keys. Works in 60 seconds.</p>
+    <div class="hero-btns" style="justify-content:center;">
+      <a href="https://github.com/gunnu1106/pralay-ai" target="_blank" class="btn-primary">⭐ Star on GitHub</a>
+      <a href="https://github.com/gunnu1106/pralay-ai#run-locally" target="_blank" class="btn-secondary">Run Locally →</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>Built with ❤️ for disaster awareness &nbsp;•&nbsp; <a href="https://github.com/gunnu1106/pralay-ai">GitHub</a> &nbsp;•&nbsp; <a href="mailto:gunnugunjan582@gmail.com">Contact</a></p>
+  <p style="margin-top:8px;font-size:12px;">© 2025 Pralay AI — All Rights Reserved</p>
+</footer>
+
+</body>
+</html>
